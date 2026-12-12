@@ -1,0 +1,73 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="mx-auto max-w-md space-y-6">
+    <div class="text-center">
+      <.header>
+        Account Settings
+        <:subtitle>Manage your account email address and password settings</:subtitle>
+      </.header>
+    </div>
+
+    <div class="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm">
+      <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide opacity-60">Email</h2>
+      <.form :let={f} for={@email_changeset} action={~p"/users/settings"} id="update_email">
+        <input type="hidden" name="action" value="update_email" />
+
+        <.input
+          field={f[:email]}
+          type="email"
+          label="Email"
+          autocomplete="username"
+          spellcheck="false"
+          required
+        />
+
+        <.button variant="primary" phx-disable-with="Changing...">Change Email</.button>
+      </.form>
+    </div>
+
+    <div class="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm">
+      <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide opacity-60">Password</h2>
+      <.form :let={f} for={@password_changeset} action={~p"/users/settings"} id="update_password">
+        <input type="hidden" name="action" value="update_password" />
+
+        <.input
+          field={f[:password]}
+          type="password"
+          label="New password"
+          autocomplete="new-password"
+          spellcheck="false"
+          required
+        />
+        <.input
+          field={f[:password_confirmation]}
+          type="password"
+          label="Confirm new password"
+          autocomplete="new-password"
+          spellcheck="false"
+          required
+        />
+        <.button variant="primary" phx-disable-with="Changing...">
+          Save Password
+        </.button>
+      </.form>
+    </div>
+
+    <div class="rounded-2xl border border-error/30 bg-base-100 p-6 shadow-sm">
+      <h2 class="text-sm font-semibold text-error">Danger zone</h2>
+      <p class="mb-3 text-sm opacity-70">
+        Deleting your account removes it and your plant permanently.
+      </p>
+      <form action={~p"/users/settings"} method="post" id="delete_account">
+        <input type="hidden" name="_method" value="delete" />
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+        <button
+          type="submit"
+          class="btn btn-error"
+          data-confirm="Are you sure? This deletes your account and plant."
+        >
+          Delete account
+        </button>
+      </form>
+    </div>
+  </div>
+</Layouts.app>
