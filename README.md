@@ -1,45 +1,41 @@
 # Plantaria
 
-A Tamagotchi-style plant for the web. Each user owns one plant and keeps it alive by
-watering it, fertilizing it and giving it sun. The plant's stats decay every 15 minutes
-and it grows (and wilts) over time. Changes are broadcast live over Phoenix Channels.
+Uma planta estilo Tamagotchi para a web. Cada usuário possui uma planta e a mantém viva regando, fertilizando e colocando-a no sol. Os atributos da planta decaem a cada 15 minutos e ela cresce (ou murcha) ao longo do tempo. As alterações são transmitidas em tempo real via Phoenix Channels.
 
-Built with **Elixir / Phoenix** and **PostgreSQL**.
+Construído com **Elixir / Phoenix** e **PostgreSQL**.
 
-## Features
+## Funcionalidades
 
-- **Accounts**: register, log in, log out, change email/password, delete account.
-- **One plant per user** (enforced by a unique database index).
-- **Care actions**: water, fertilize, sun. Each raises one stat.
-- **Time decay**: water, light and nutrients drop every 15 minutes; a neglected plant wilts.
-- **Growth**: size grows over time, faster when the plant is healthy, up to a cap.
-- **Real-time**: every change is pushed to the user's open tabs via a Phoenix Channel —
-  no polling.
+- **Contas**: cadastro, login, logout, alteração de e-mail/senha, exclusão de conta.
+- **Uma planta por usuário** (garantido por um índice único no banco de dados).
+- **Ações de cuidado**: regar, fertilizar e expor ao sol. Cada ação aumenta um atributo.
+- **Decaimento temporal**: água, luz e nutrientes caem a cada 15 minutos; uma planta negligenciada murcha.
+- **Crescimento**: o tamanho aumenta com o tempo — mais rápido quando a planta está saudável — até atingir um limite máximo.
+- **Tempo real**: toda alteração é enviada para as abas abertas do usuário através de um Phoenix Channel — sem *polling*.
 
-## Architecture
+## Arquitetura
 
-Business rules are pure and deterministic (`Plantaria.Plants.Stats`); the context
-(`Plantaria.Plants`) is the only place that touches the database, and it applies the rules
-on read and broadcasts changes. A `Ticker` GenServer advances every plant every 15 minutes.
+As regras de negócio são puras e determinísticas (`Plantaria.Plants.Stats`); o contexto (`Plantaria.Plants`) é o único lugar que acessa o banco de dados, aplicando as regras na leitura e fazendo o *broadcast* das alterações. Um `GenServer` (`Ticker`) atualiza o estado de todas as plantas a cada 15 minutos.
 
-```
+```text
 lib/plantaria/
-  accounts.ex               # users context + auth
-  plants.ex                 # plant context (persistence, actions, broadcasts)
-  plants/plant.ex           # Ecto schema
-  plants/stats.ex           # pure rules: decay, growth, stage, age
-  plants/ticker.ex          # 15-minute decay/growth ticker
+  accounts.ex               # contexto de usuários + autenticação
+  plants.ex                 # contexto de plantas (persistência, ações, broadcasts)
+  plants/plant.ex           # schema do Ecto
+  plants/stats.ex           # regras puras: decaimento, crescimento, estágio, idade
+  plants/ticker.ex          # ticker de decaimento/crescimento a cada 15 minutos
 lib/plantaria_web/
-  live/garden_live.ex       # the garden page (LiveView)
-  channels/plant_channel.ex # real-time plant channel
+  live/garden_live.ex       # página do jardim (LiveView)
+  channels/plant_channel.ex # canal de comunicação em tempo real da planta
 ```
 
-## Prerequisites
+## Pré-requisitos
 
-- **Elixir 1.17+** (installs Erlang/OTP). See <https://elixir-lang.org/install.html>.
-- **PostgreSQL** running locally.
+- **Elixir 1.17+** (já instala o Erlang/OTP). Veja <https://elixir-lang.org/install.html>.
+- **PostgreSQL** rodando localmente.
+- **Node.js** (opcional, necessário apenas para rodar os testes E2E com Playwright).
 
-## Setup
+## Configuração (Setup)
 
 ```sh
 mix deps.get
@@ -47,39 +43,36 @@ mix ecto.create
 mix ecto.migrate
 ```
 
-`mix deps.get` downloads the dependencies. `mix ecto.create` and `mix ecto.migrate` create
-and migrate the development database.
+O comando `mix deps.get` baixa as dependências. Os comandos `mix ecto.create` e `mix ecto.migrate` criam e executam as migrações no banco de dados de desenvolvimento.
 
-### Database connection
+### Conexão com o banco de dados
 
-By default the app connects to a local PostgreSQL server as user `postgres` / password
-`postgres`, database `plantaria_dev`. To point it at your own server, set any of these
-environment variables before running:
+Por padrão, a aplicação conecta-se a um servidor PostgreSQL local com o usuário `postgres` / senha `postgres`, no banco `plantaria_dev`. Para apontar para o seu próprio servidor, defina as variáveis de ambiente abaixo antes de rodar o projeto:
 
 ```sh
-export DB_USERNAME=your_user
-export DB_PASSWORD=your_password
+export DB_USERNAME=seu_usuario
+export DB_PASSWORD=sua_senha
 export DB_HOST=localhost
 export DB_NAME=plantaria_dev
 ```
 
-## Run
+## Execução
 
 ```sh
 mix phx.server
 ```
 
-Visit <http://localhost:4000>, register an account, and you'll land in your garden.
+Acesse <http://localhost:4000>, crie uma conta e você será redirecionado para o seu jardim.
 
-## Tests
+## Testes
 
 ```sh
 mix test
 ```
 
-Unit tests cover the pure rules (`Stats`), the context, the LiveView, and the channel.
+Os testes automatizados (`ExUnit`) cobrem as regras puras (`Stats`), o contexto, a LiveView e o *channel*.
 
-End-to-end tests use Playwright (browser flows: register, water, log in, delete account):
+Os testes ponta a ponta (E2E) utilizam o Playwright (fluxos no navegador: cadastro, rega, login, exclusão de conta):
 
 ```sh
 npm install
@@ -87,13 +80,13 @@ npx playwright install chromium
 npx playwright test
 ```
 
-## Project layout
+## Estrutura do projeto
 
-```
-lib/        application code
-test/       ExUnit tests
-config/     environment configuration
-priv/       database migrations + static assets
-assets/     CSS/JS source
-e2e/        Playwright tests
+```text
+lib/        código da aplicação
+test/       testes ExUnit
+config/     configurações de ambiente
+priv/       migrações do banco + arquivos estáticos (assets)
+assets/     código-fonte CSS/JS
+e2e/        testes Playwright
 ```
